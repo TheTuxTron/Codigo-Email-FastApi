@@ -17,10 +17,11 @@ def get_db():
         db.close()
 
 @router.post("/enviar-codigo")
-def enviar_codigo(data: EmailRequest, db: Session = Depends(get_db)):
+async def enviar_codigo(data: EmailRequest, db: Session = Depends(get_db)):
     codigo = generar_codigo()
     if guardar_codigo(db, data.email, codigo):
-        if enviar_codigo_email(data.email, codigo):
+        enviado = await enviar_codigo_email(data.email, codigo)  # 👈 await porque es async
+        if enviado:
             return {"message": "Código enviado correctamente ✅"}
         raise HTTPException(status_code=500, detail="Error enviando el correo ❌")
     raise HTTPException(status_code=404, detail="Usuario no encontrado ❌")
